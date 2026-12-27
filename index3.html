@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storybook: Ngày đầu tiên đi học (Có giọng đọc)</title>
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --card: #fffdf9;
+      --ink: #3b2f2f;
+      --muted: #7a685d;
+      --accent: #c96f53;
+      --accent-dark: #a65239;
+      --audio-bg: #eef4f1;
+      --audio-ink: #2c5e4f;
+      --border: #e6d7c5;
+      --prompt-bg: #f9f2ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      background: radial-gradient(circle at top, #fbf6ef 0%, #efe3d2 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .book-wrapper {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .book-header {
+      text-align: center;
+      margin-bottom: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--muted);
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+    }
+
+    .audio-bar {
+      background: var(--audio-bg);
+      border: 1px solid #cce0d7;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .audio-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audio-btn {
+      background: var(--audio-ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .audio-btn:hover:not(:disabled) {
+      background: #1e4237;
+    }
+
+    .audio-btn.secondary {
+      background: #ffffff;
+      color: var(--audio-ink);
+      border: 1px solid #b5d3c6;
+    }
+
+    .audio-btn.secondary:hover:not(:disabled) {
+      background: #e1eee8;
+    }
+
+    .audio-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .audio-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--audio-ink);
+    }
+
+    .audio-settings select {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #b5d3c6;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.85rem;
+    }
+
+    .audio-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      width: 100%;
+    }
+
+    .book {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(80, 55, 35, 0.14);
+      padding: 40px 44px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: opacity 0.25s ease;
+    }
+
+    .page-badge {
+      display: inline-block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: #f8e5dd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      color: var(--accent-dark);
+      margin-bottom: 18px;
+      line-height: 1.35;
+    }
+
+    .cover-content {
+      text-align: center;
+      padding: 46px 10px;
+    }
+
+    .cover-content .page-title {
+      font-size: 2.1rem;
+      margin-bottom: 20px;
+    }
+
+    .cover-subtitle {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    .story-text {
+      font-size: 1.12rem;
+      line-height: 1.8;
+      text-align: justify;
+      white-space: pre-line;
+      margin-bottom: 24px;
+    }
+
+    .illustration-box {
+      background: var(--prompt-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .illustration-box strong {
+      color: var(--ink);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      gap: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .nav-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .nav-btn:disabled {
+      background: #d9c8b8;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #dfd0be;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+
+    @media (max-width: 600px) {
+      .book {
+        padding: 26px 22px;
+        min-height: 380px;
+      }
+      .cover-content .page-title {
+        font-size: 1.6rem;
+      }
+      .story-text {
+        font-size: 1.02rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="book-wrapper">
+    <div class="book-header">Storybook • Dùng nút Trước / Sau hoặc phím mũi tên ← → để lật trang</div>
+
+    <div class="audio-bar">
+      <div class="audio-actions">
+        <button class="audio-btn" id="playBtn" onclick="speakCurrentPage()">▶ Đọc trang này</button>
+        <button class="audio-btn secondary" id="pauseBtn" onclick="togglePause()" disabled>⏸ Tạm dừng</button>
+        <button class="audio-btn secondary" id="stopBtn" onclick="stopSpeech()" disabled>⏹ Dừng</button>
+      </div>
+      <div class="audio-settings">
+        <label for="rateSelect">Tốc độ:</label>
+        <select id="rateSelect" onchange="if(isSpeaking) speakCurrentPage()">
+          <option value="0.85">Chậm (0.85x)</option>
+          <option value="1" selected>Vừa (1.0x)</option>
+          <option value="1.15">Hơi nhanh (1.15x)</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="autoNext" /> Tự chuyển trang
+        </label>
+      </div>
+      <div class="audio-status" id="audioStatus">Sẵn sàng đọc bằng giọng tiếng Việt của trình duyệt.</div>
+    </div>
+
+    <div class="book" id="book">
+      <div id="pageContent"></div>
+    </div>
+
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">← Trang trước</button>
+      <div class="page-indicator" id="pageIndicator">Trang 1 / 10</div>
+      <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Trang sau →</button>
+    </div>
+
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <script>
+    const pages = [
+      {
+        label: "Trang 1 – Bìa sách",
+        title: "Bài văn phát biểu cảm nghĩ về ngày đầu tiên đi học",
+        isCover: true,
+        text: "Thiết lập nhân vật đồng nhất: Phong cách màu nước dịu dàng, ấm áp, ánh sáng ban mai trong trẻo. Nhân vật chính: bé gái học sinh lớp Một người Việt Nam, tóc buộc gọn, mặc đồng phục áo trắng váy/quần sẫm màu, đeo cặp sách màu hồng xinh xắn. Mẹ: phụ nữ Việt Nam hiền hậu, tóc gọn, trang phục giản dị thanh lịch. Cô giáo: mặc áo dài truyền thống dịu dàng, nụ cười hiền hậu.",
+        speechText: "Bài văn phát biểu cảm nghĩ về ngày đầu tiên đi học.",
+        prompt: "Bìa sách tranh màu nước vẽ con đường rợp bóng cây xanh dẫn đến cổng trường tiểu học dưới nắng mai, một bé gái đeo cặp hồng nắm tay mẹ bước đi."
+      },
+      {
+        label: "Trang 2 – Mở bài",
+        title: "Mở bài",
+        text: `Mở bài
+Tuổi thơ giống như một dòng sông êm đềm, chở theo những miền kí ức trong trẻo và ngọt ngào. Dòng sông ấy có tiếng ru của bà, vòng tay ấm áp của mẹ, những trò chơi hồn nhiên cùng bè bạn và cả những ngày đầu tiên bước chân đến trường. Trong muôn vàn kỉ niệm đẹp đẽ ấy, ngày đầu tiên đi học luôn chiếm một vị trí đặc biệt trong trái tim tôi. Đó là ngày tôi vừa háo hức mong chờ, vừa lo lắng, rụt rè trước một thế giới hoàn toàn mới. Để rồi khi nhìn lại, tôi nhận ra rằng chính ngày hôm ấy đã mở ra cánh cửa đầu tiên đưa tôi đến với tri thức, tình bạn và những ước mơ đẹp đẽ.`,
+        prompt: "Khung cảnh tuổi thơ nên thơ bên dòng sông êm đềm, có hình ảnh mờ ảo của vòng tay mẹ, tiếng ru của bà, nhóm bạn nhỏ vui chơi và cánh cổng trường xa xa."
+      },
+      {
+        label: "Trang 3 – Lời hát gợi nhớ",
+        title: "Bài văn phát biểu cảm nghĩ về ngày đầu tiên đi học",
+        text: `Bài văn phát biểu cảm nghĩ về ngày đầu tiên đi học
+“Ngày đầu tiên đi học
+Mẹ dắt tay từng bước
+Em vừa đi vừa khóc
+Mẹ dỗ dành yêu thương...”
+Những câu hát giản dị, thân thương ấy mỗi lần vang lên lại khiến lòng tôi bồi hồi nhớ về ngày đầu tiên cắp sách đến trường. Đó là một ngày thật đặc biệt, một dấu mốc đáng nhớ trong cuộc đời mỗi con người. Ngày ấy, tôi đã bước qua cánh cửa gia đình thân thuộc để đến với một thế giới mới – thế giới của thầy cô, bạn bè và những bài học đầu đời. Dù thời gian có trôi qua bao lâu, những cảm xúc trong trẻo, ngây thơ của buổi tựu trường năm ấy vẫn luôn in đậm trong tâm trí tôi như một miền kí ức đẹp đẽ không thể phai mờ.`,
+        prompt: "Cận cảnh bàn tay mẹ dịu dàng dắt tay bé gái nhỏ bước qua bậc cửa nhà, xung quanh là những nốt nhạc nhẹ nhàng bay trong nắng sớm."
+      },
+      {
+        label: "Trang 4 – Buổi tối trước ngày khai trường",
+        title: "Buổi tối trước ngày khai trường",
+        text: `Tôi vẫn nhớ như in buổi tối hôm trước ngày khai trường. Khi biết ngày mai mình sẽ chính thức trở thành học sinh lớp Một, tôi háo hức đến mức chẳng thể ngồi yên. Mẹ đã chuẩn bị cho tôi một chiếc cặp sách mới màu hồng xinh xắn, những quyển vở còn thơm mùi giấy, hộp bút đầy màu sắc và bộ đồng phục được mẹ giặt giũ, là phẳng phiu. Tôi cứ mở cặp ra rồi lại đóng vào, nâng niu từng món đồ như những báu vật quý giá. Mẹ nhẹ nhàng dặn dò tôi phải ngoan ngoãn, lễ phép, biết nghe lời thầy cô và hòa đồng với bạn bè. Tôi chăm chú lắng nghe, trong lòng vừa vui sướng vừa hồi hộp. Đêm ấy, tôi nằm mãi mà không ngủ được. Hình ảnh ngôi trường mới, những người bạn mới cứ hiện lên trong trí tưởng tượng. Tôi tự hỏi không biết trường học sẽ như thế nào, cô giáo có hiền không, các bạn có thân thiện không. Biết bao câu hỏi nhỏ bé cứ nối tiếp nhau khiến ngày mai dường như trở nên thật đặc biệt.`,
+        prompt: "Căn phòng ấm áp dưới ánh đèn vàng buổi tối; trên bàn là chiếc cặp hồng mới, xấp vở trắng, hộp bút màu và bộ đồng phục phẳng phiu; bé gái mở cặp ngắm nghía bên cạnh mẹ đang ân cần dặn dò."
+      },
+      {
+        label: "Trang 5 – Buổi sáng tựu trường",
+        title: "Buổi sáng tựu trường",
+        text: `Rồi buổi sáng mong chờ ấy cũng đến. Bầu trời hôm ấy trong xanh, những tia nắng ban mai nhẹ nhàng len qua từng kẽ lá. Chim chóc ríu rít chuyền cành như cũng đang hòa chung niềm vui của ngày tựu trường. Tôi thức dậy sớm hơn mọi ngày, tự giác đánh răng, rửa mặt rồi mặc bộ đồng phục mới. Mẹ chải tóc, chỉnh lại cổ áo và đeo chiếc cặp lên vai cho tôi. Nhìn mình trong gương, tôi cảm thấy vừa lạ lẫm vừa thích thú. Bàn tay nhỏ bé nắm chặt tay mẹ, tôi bước đi trên con đường quen thuộc mà hôm ấy bỗng trở nên khác lạ. Trên đường, tôi bắt gặp rất nhiều bạn nhỏ cũng mặc đồng phục, được cha mẹ đưa đến trường. Ai cũng có vẻ mặt háo hức, xen lẫn chút rụt rè, bỡ ngỡ.`,
+        prompt: "Buổi sáng trời xanh nắng vàng, chim hót trên cành; mẹ chỉnh cổ áo và đeo cặp hồng cho bé trước gương; sau đó là cảnh hai mẹ con cùng nhiều gia đình khác rộn ràng trên con đường đến trường."
+      },
+      {
+        label: "Trang 6 – Trước cánh cổng trường",
+        title: "Trước cánh cổng trường",
+        text: `Khi cánh cổng trường hiện ra trước mắt, tôi không khỏi ngạc nhiên. Ngôi trường rộng lớn hơn nhiều so với những gì tôi từng tưởng tượng. Sân trường sạch sẽ, hàng cây xanh tỏa bóng mát, những bồn hoa rực rỡ khoe sắc dưới nắng mai. Tiếng nói cười của các anh chị học sinh hòa cùng tiếng trống, tiếng gọi nhau tạo nên một không khí vô cùng náo nhiệt. Nhưng đứng trước khung cảnh đông vui ấy, tôi bỗng cảm thấy lo lắng. Tôi nép sát vào mẹ, bàn tay càng nắm chặt hơn. Nhìn những bạn nhỏ đang khóc nhè, tôi cũng thấy sống mũi cay cay. Lần đầu tiên phải bước vào một nơi xa lạ, không có người thân bên cạnh, tôi cảm thấy mình thật nhỏ bé.`,
+        prompt: "Ngôi trường rộng lớn với sân trường sạch sẽ, hàng cây xanh và bồn hoa rực rỡ; bé gái nép sát vào mẹ, nắm chặt tay mẹ với ánh mắt hơi rụt rè giữa sân trường đông vui."
+      },
+      {
+        label: "Trang 7 – Gặp cô giáo và tiết học đầu tiên",
+        title: "Gặp cô giáo và tiết học đầu tiên",
+        text: `Mẹ cúi xuống, dịu dàng vuốt tóc tôi rồi động viên: “Con đừng sợ, trường học là ngôi nhà thứ hai của con. Ở đó có cô giáo yêu thương và những người bạn mới đang chờ con đấy!”. Lời nói ân cần của mẹ như tiếp thêm cho tôi dũng khí. Đúng lúc ấy, một cô giáo với nụ cười hiền hậu bước đến đón chúng tôi. Cô mặc chiếc áo dài dịu dàng, giọng nói ấm áp và ánh mắt đầy yêu thương. Cô nhẹ nhàng nắm tay, dẫn tôi vào lớp. Tôi quay đầu nhìn lại, thấy mẹ vẫn đứng ngoài cửa lớp, mỉm cười và vẫy tay động viên. Khoảnh khắc ấy, tôi vừa muốn chạy về phía mẹ, vừa muốn mạnh dạn bước tiếp. Cuối cùng, tôi đã can đảm ngồi vào chiếc bàn nhỏ bên cạnh những người bạn mới. Buổi học đầu tiên bắt đầu trong sự bỡ ngỡ nhưng cũng đầy thú vị. Cô giáo giới thiệu tên mình, làm quen với từng bạn và hướng dẫn chúng tôi những điều cần thiết. Giọng cô nhẹ nhàng, trìu mến khiến nỗi lo lắng trong tôi dần tan biến. Tôi nhớ nhất là tiết học đầu tiên, khi cô cầm tay hướng dẫn chúng tôi viết những nét chữ đầu đời. Những nét sổ, nét ngang tưởng chừng đơn giản nhưng với tôi lại vô cùng mới mẻ. Tôi cẩn thận cầm bút, nắn nót từng nét chữ trên trang vở trắng tinh. Dù chữ viết còn nguệch ngoạc, đôi chỗ chưa ngay ngắn nhưng tôi vẫn cảm thấy vui sướng và tự hào. Bên cạnh tôi, các bạn cũng chăm chú học bài. Có bạn còn rụt rè chưa dám nói chuyện, có bạn lại mạnh dạn giơ tay phát biểu. Dần dần, chúng tôi bắt đầu làm quen, chia sẻ bút màu, cục tẩy và những câu chuyện ngây thơ. Tiếng cười trong trẻo vang lên khiến lớp học trở nên gần gũi, ấm áp hơn.`,
+        prompt: "Cô giáo mặc áo dài mỉm cười hiền hậu cúi xuống cầm tay bé gái tập viết những nét chữ đầu đời trên trang vở trắng; xa xa ngoài cửa lớp là hình ảnh mẹ mỉm cười vẫy tay; xung quanh là các bạn nhỏ đang chăm chú học và chia sẻ bút màu."
+      },
+      {
+        label: "Trang 8 – Tan học",
+        title: "Tan học",
+        text: `Thời gian trôi qua thật nhanh. Tiếng trống trường vang lên báo hiệu buổi học đầu tiên kết thúc. Khi bước ra khỏi lớp, nhìn thấy mẹ đang đứng đợi ở cổng trường, tôi vui mừng chạy đến ôm chầm lấy mẹ và ríu rít kể về cô giáo, bạn bè cùng những điều thú vị vừa được học. Mẹ lắng nghe, mỉm cười hạnh phúc rồi xoa đầu tôi. Trên đường trở về nhà, tôi cảm thấy lòng mình tràn ngập niềm vui. Tôi không còn sợ ngôi trường xa lạ ấy nữa mà bắt đầu mong chờ những buổi học tiếp theo.`,
+        prompt: "Cổng trường lúc tan học dưới nắng trưa dịu nhẹ; bé gái tươi cười chạy ào đến ôm chầm lấy mẹ, mẹ cúi xuống xoa đầu con đầy hạnh phúc."
+      },
+      {
+        label: "Trang 9 – Suy nghĩ khi lớn lên",
+        title: "Suy nghĩ khi lớn lên",
+        text: `Giờ đây, khi đã lớn hơn, mỗi lần nhớ lại ngày đầu tiên đi học, tôi vẫn cảm thấy bồi hồi và xúc động. Thời gian có thể làm phai nhạt nhiều điều nhưng không thể xóa nhòa những kí ức đẹp đẽ của tuổi thơ. Ngày đầu tiên đến trường không chỉ đánh dấu bước trưởng thành đầu tiên mà còn mở ra cho tôi một hành trình mới – hành trình khám phá tri thức, nuôi dưỡng ước mơ và học cách yêu thương mọi người. Tôi càng thêm biết ơn mẹ, người đã ân cần nắm tay, động viên tôi trong những bước đi đầu đời; biết ơn thầy cô, những người đã chắp cánh cho ước mơ của tôi bay cao, bay xa.`,
+        prompt: "Hình ảnh cô bé đã lớn hơn đang ngồi bên bàn học, mỉm cười nhìn vào cuốn album ảnh cũ với bóng dáng kí ức ngày đầu tiên đi học cùng mẹ và cô giáo."
+      },
+      {
+        label: "Trang 10 – Kết bài",
+        title: "Kết bài",
+        text: `Kết bài
+Có lẽ, trong cuộc đời mỗi người, ngày đầu tiên đi học luôn là một miền kí ức đặc biệt, trong trẻo và thiêng liêng. Dẫu mai này có trưởng thành, đi đến những chân trời xa lạ, tôi vẫn sẽ mãi nhớ về buổi sáng mùa thu năm ấy – buổi sáng có bàn tay ấm áp của mẹ, nụ cười hiền hậu của cô giáo và cánh cổng trường rộng mở đón tôi vào thế giới tri thức. Đó mãi là một kỉ niệm đẹp, là hành trang quý giá theo tôi suốt cuộc đời.`,
+        prompt: "Trang kết ấm áp với khung cảnh con đường mùa thu lá vàng rơi nhẹ, phía xa là cánh cổng trường rộng mở dưới ánh nắng vàng rực rỡ và đôi bàn tay mẹ dắt con năm nào."
+      }
+    ];
+
+    let currentPage = 0;
+    let isSpeaking = false;
+    let isPaused = false;
+    let selectedVoice = null;
+
+    function loadVietnameseVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      selectedVoice =
+        voices.find(v => v.lang.toLowerCase().startsWith("vi")) ||
+        voices.find(v => v.name.toLowerCase().includes("vietnam")) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVietnameseVoice();
+      window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+    }
+
+    function updateAudioUI(statusText) {
+      document.getElementById("audioStatus").textContent = statusText;
+      document.getElementById("pauseBtn").disabled = !isSpeaking;
+      document.getElementById("stopBtn").disabled = !isSpeaking;
+      document.getElementById("pauseBtn").textContent = isPaused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      isPaused = false;
+      updateAudioUI("Đã dừng đọc.");
+    }
+
+    function togglePause() {
+      if (!("speechSynthesis" in window) || !isSpeaking) return;
+      if (isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        updateAudioUI("Đang tiếp tục đọc trang " + (currentPage + 1) + "...");
+      } else {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        updateAudioUI("Đang tạm dừng.");
+      }
+    }
+
+    function speakCurrentPage() {
+      if (!("speechSynthesis" in window)) {
+        updateAudioUI("Trình duyệt này chưa hỗ trợ đọc văn bản (hãy dùng Chrome hoặc Edge).");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const p = pages[currentPage];
+      const textToRead = (p.speechText || p.text).replace(/
++/g, ". ");
+
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      utterance.lang = "vi-VN";
+      utterance.rate = parseFloat(document.getElementById("rateSelect").value) || 1;
+      if (selectedVoice) utterance.voice = selectedVoice;
+
+      utterance.onstart = () => {
+        isSpeaking = true;
+        isPaused = false;
+        updateAudioUI("Đang đọc trang " + (currentPage + 1) + " / " + pages.length + "...");
+      };
+
+      utterance.onend = () => {
+        isSpeaking = false;
+        isPaused = false;
+        const autoNext = document.getElementById("autoNext").checked;
+        if (autoNext && currentPage < pages.length - 1) {
+          currentPage++;
+          renderPage(true);
+          speakCurrentPage();
+        } else {
+          updateAudioUI("Đã đọc xong trang " + (currentPage + 1) + ".");
+        }
+      };
+
+      utterance.onerror = () => {
+        isSpeaking = false;
+        isPaused = false;
+        updateAudioUI("Không thể phát giọng đọc lúc này. Hãy thử mở bằng Chrome hoặc Edge.");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderDots() {
+      const dotsEl = document.getElementById("dots");
+      dotsEl.innerHTML = "";
+      pages.forEach((_, idx) => {
+        const dot = document.createElement("div");
+        dot.className = "dot" + (idx === currentPage ? " active" : "");
+        dot.onclick = () => {
+          stopSpeech();
+          currentPage = idx;
+          renderPage();
+        };
+        dotsEl.appendChild(dot);
+      });
+    }
+
+    function renderPage(keepSpeech = false) {
+      if (!keepSpeech && isSpeaking) {
+        stopSpeech();
+      }
+      const p = pages[currentPage];
+      const contentEl = document.getElementById("pageContent");
+
+      if (p.isCover) {
+        contentEl.innerHTML = `
+          <div class="cover-content">
+            <span class="page-badge">${p.label}</span>
+            <h1 class="page-title">${p.title}</h1>
+            <p class="cover-subtitle">${p.text}</p>
+            <div class="illustration-box" style="text-align: left;">
+              <strong>Gợi ý minh họa bìa:</strong> ${p.prompt}
+            </div>
+          </div>
+        `;
+      } else {
+        contentEl.innerHTML = `
+          <div>
+            <span class="page-badge">${p.label}</span>
+            <div class="story-text">${p.text}</div>
+          </div>
+          <div class="illustration-box">
+            <strong>Gợi ý minh họa:</strong> ${p.prompt}
+          </div>
+        `;
+      }
+
+      document.getElementById("pageIndicator").textContent = `Trang ${currentPage + 1} / ${pages.length}`;
+      document.getElementById("prevBtn").disabled = currentPage === 0;
+      document.getElementById("nextBtn").disabled = currentPage === pages.length - 1;
+      renderDots();
+    }
+
+    function changePage(step) {
+      const next = currentPage + step;
+      if (next >= 0 && next < pages.length) {
+        stopSpeech();
+        currentPage = next;
+        renderPage();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") changePage(1);
+      if (e.key === "ArrowLeft") changePage(-1);
+    });
+
+    renderPage();
+  </script>
+</body>
+</html>
